@@ -1,15 +1,18 @@
+const express = require("express");
+const http = require("http");
 const WebSocket = require("ws");
 
-const port = process.env.PORT || 10000;
-const server = new WebSocket.Server({ port });
+const app = express();
+const server = http.createServer(app);
+
+const wss = new WebSocket.Server({ server });
 
 let clients = [];
 
-server.on("connection", (ws) => {
+wss.on("connection", (ws) => {
   clients.push(ws);
 
   ws.on("message", (message) => {
-    // 广播给所有客户端
     clients.forEach(client => {
       if (client.readyState === WebSocket.OPEN) {
         client.send(message.toString());
@@ -22,4 +25,7 @@ server.on("connection", (ws) => {
   });
 });
 
-console.log("WebSocket server running on port " + port);
+const PORT = process.env.PORT || 10000;
+server.listen(PORT, () => {
+  console.log("Server running on port " + PORT);
+});
